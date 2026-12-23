@@ -90,10 +90,8 @@ read_bibliography_internal <- function(
     z <- gsub("<[[:alnum:]]{2}>", "", z) # remove errors from above process
 
     # detect whether file is bib-like or ris-like via the most common single characters
-    nrows <- min(c(200, length(z)))
-    zsub <- z[seq_len(nrows)]
-    n_brackets <- length(grep("\\{", zsub))
-    n_dashes <- length(grep(" - ", zsub))
+    n_brackets <- length(grep("\\{", z))
+    n_dashes <- length(grep(" - ", z))
     if(n_brackets >  n_dashes){
       result <- read_bib(z)  # simple case - no further work needed
     }else{  #  ris format can be inconsistent; custom code needed
@@ -102,7 +100,7 @@ read_bibliography_internal <- function(
       }else{
         tag_type <- "ris"
       }
-      z_dframe <- prep_ris(z, detect_delimiter(zsub))
+      z_dframe <- prep_ris(z, detect_delimiter(z))
       # import appropriate format
       if(any(z_dframe$ris == "PMID")){
         result <- read_medline(z_dframe)
